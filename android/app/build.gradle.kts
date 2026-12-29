@@ -31,6 +31,7 @@ val signingConfigured: Boolean =
 android {
     namespace = "com.pipocket"
     compileSdk = 37
+    compileSdkMinor = 2 // Compose BOM 2026.12.00 libs require API 37.1+; stable minor platform android-37.2
 
     defaultConfig {
         applicationId = "com.pipocket"
