@@ -45,6 +45,8 @@ jobs:
   build:
     if: >-
       !(github.event_name == 'workflow_dispatch' && github.event.inputs.generate_keystore)
+    permissions:
+      contents: write # softprops/action-gh-release creates the GitHub Release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
