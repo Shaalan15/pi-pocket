@@ -30,12 +30,12 @@ val signingConfigured: Boolean =
 
 android {
     namespace = "com.pipocket"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.pipocket"
         minSdk = 33
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
     }

@@ -5,7 +5,7 @@ extension that loads in EVERY pi process on the machine (like pi-voice); the
 Android app connects to ONE endpoint (the "leader" instance).
 
 ## Decisions (locked)
-- Native Kotlin/Jetpack Compose app (no PWA, no Flutter). minSdk 33 (Android 13+), target/compile 36, Material 3 dark.
+- Native Kotlin/Jetpack Compose app (no PWA, no Flutter). minSdk 33 (Android 13+), target/compile 37, Material 3 dark.
 - Voice: phone records (AudioRecord 16 kHz mono PCM16 WAV) → uploads to PC → PC transcribes locally via `transcribe-cpp@0.4.0` (same package + GGUF model pi-voice uses; model on disk at `~/.cache/huggingface/hub/models--handy-computer--parakeet-unified-en-0.6b-gguf/snapshots/*/parakeet-unified-en-0.6b-Q8_0.gguf`, language en). Transcript fills the composer for review; user taps send.
 - Auth: QR pairing + long random bearer token; HTTPS with per-machine local CA; app trusts-on-first-use during the pairing call, then pins the CA SPKI SHA-256. No manual CA install on the phone.
 - Live updates only while the app is open (WebSocket). No background notifications.
