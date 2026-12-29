@@ -6,9 +6,45 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      generate_keystore:
+        description: "Run the generate-keystore job instead of building"
+        type: boolean
+        default: false
 
 jobs:
+  generate-keystore:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.generate_keystore
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Generate keystore
+        id: gen
+        run: |
+          ALIAS=$(openssl rand -hex 4)
+          STOREPASS=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)
+          KEYPASS=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)
+          keytool -genkeypair -v -keystore release.jks -alias "$ALIAS" \
+            -keyalg RSA -keysize 3072 -validity 10950 -storetype JKS \
+            -storepass "$STOREPASS" -keypass "$KEYPASS" \
+            -dname "CN=pi-pocket, O=shaalan, C=US"
+          echo "KEYSTORE_BASE64 (add as repo secret, single line):"
+          base64 -w0 release.jks
+          echo
+          echo "KEY_ALIAS=$ALIAS"
+          echo "KEYSTORE_PASSWORD=$STOREPASS"
+          echo "KEY_PASSWORD=$KEYPASS"
+          echo "Then in repo Settings → Secrets and variables → Actions:"
+          echo "  - add the three secrets above plus (Settings → Variables): RELEASE_SIGNING=true"
+          echo "  - the Release job in android.yml gates on vars.RELEASE_SIGNING"
+
   build:
+    if: >-
+      !(github.event_name == 'workflow_dispatch' && github.event.inputs.generate_keystore)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
