@@ -1,0 +1,6 @@
+extension/node_modules/
+node_modules/
+*.log
+.gradle/
+build/
+local.properties

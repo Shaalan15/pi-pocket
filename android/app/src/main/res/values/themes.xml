@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app is always dark (Material 3 dark-first per DESIGN.md); the dark
+         DeviceDefault variant keeps the pre-Compose window background consistent. -->
+    <style name="Theme.PiPocket" parent="android:Theme.DeviceDefault.NoActionBar" />
+</resources>

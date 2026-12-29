@@ -1,0 +1,32 @@
+{
+  "name": "pi-pocket-extension",
+  "version": "0.1.0",
+  "description": "pi-pocket PC side: HTTPS/WS bridge between the pi-pocket Android app and every pi process on this machine",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "node-forge": "^1.3.0",
+    "qrcode-terminal": "^0.12.0",
+    "transcribe-cpp": "0.4.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@types/node": "^22.10.0",
+    "@types/node-forge": "^1.3.14",
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.9.3"
+  }
+}
