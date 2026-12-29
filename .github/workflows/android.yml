@@ -25,13 +25,13 @@ jobs:
           gradle-version: wrapper
 
       - name: Decode keystore
-        if: ${{ vars.RELEASE_SIGNING && secrets.KEYSTORE_BASE64 != '' }}
+        if: ${{ vars.RELEASE_SIGNING == 'true' }}
         run: base64 -d <<< "$KEYSTORE_BASE64" > "$RUNNER_TEMP/release.jks"
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
 
       - name: Assemble release
-        if: ${{ vars.RELEASE_SIGNING && secrets.KEYSTORE_BASE64 != '' }}
+        if: ${{ vars.RELEASE_SIGNING == 'true' }}
         working-directory: android
         run: ./gradlew :app:assembleRelease --no-daemon
         env:
@@ -41,7 +41,7 @@ jobs:
           PI_POCKET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       - name: Assemble debug
-        if: ${{ !(vars.RELEASE_SIGNING && secrets.KEYSTORE_BASE64 != '') }}
+        if: ${{ vars.RELEASE_SIGNING != 'true' }}
         working-directory: android
         run: ./gradlew :app:assembleDebug --no-daemon
 
