@@ -22,6 +22,17 @@ export interface TlsMaterial {
 	pin: string; // sha256 hex of CA SPKI DER
 }
 
+// Strict DER: the serialNumber INTEGER must be positive and minimally encoded;
+// node/OpenSSL parse leniently, but BoringSSL/Conscrypt (Android) rejects at the
+// DER layer — a raw random 16-byte hex serial is a ~50% coin-flip of "No certificate
+// found" on the phone. Force the first octet into 0x01..0x7F: top bit clear, no
+// leading zero octet.
+function serialHex(): string {
+	const b = Buffer.from(forge.random.getBytesSync(16), "binary");
+	b[0] = 1 + (b.readUInt8(0) % 0x7f);
+	return b.toString("hex");
+}
+
 export async function loadOrCreateTls(stateDir: string, sanIps: string[]): Promise<TlsMaterial> {
 	const p = (n: string) => path.join(stateDir, n);
 	let caKeyPem = await fsp.readFile(p("ca-key.pem"), "utf8").catch((e) => (e.code === "ENOENT" ? null : Promise.reject(e)));
@@ -31,7 +42,7 @@ export async function loadOrCreateTls(stateDir: string, sanIps: string[]): Promi
 		const ca = forge.pki.rsa.generateKeyPair({ bits: 2048, e: 0x10001 });
 		const cert = forge.pki.createCertificate();
 		cert.version = 3;
-		cert.serialNumber = forge.util.bytesToHex(forge.random.getBytesSync(16));
+		cert.serialNumber = serialHex();
 		cert.validity.notBefore = new Date();
 		cert.validity.notAfter = years(cert.validity.notBefore, 10);
 		const subject = [
@@ -62,7 +73,7 @@ export async function loadOrCreateTls(stateDir: string, sanIps: string[]): Promi
 		const leaf = forge.pki.rsa.generateKeyPair({ bits: 2048, e: 0x10001 });
 		const cert = forge.pki.createCertificate();
 		cert.version = 3;
-		cert.serialNumber = forge.util.bytesToHex(forge.random.getBytesSync(16));
+		cert.serialNumber = serialHex();
 		cert.validity.notBefore = new Date();
 		cert.validity.notAfter = days(cert.validity.notBefore, 825);
 		cert.setSubject([{ name: "commonName", value: "pi-pocket" }]);

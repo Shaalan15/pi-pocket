@@ -17,6 +17,9 @@ test("loadOrCreateTls: generates parseable CA+leaf chain with SAN", async () => 
 	const leaf = new crypto.X509Certificate(mat.leafCertPem);
 	assert.ok(ca.checkPrivateKey(crypto.createPrivateKey(mat.caKeyPem)));
 	assert.ok(leaf.checkPrivateKey(crypto.createPrivateKey(mat.leafKeyPem)));
+	// Strict-DER (Conscrypt) guard: positive, minimally-encoded serial INTEGER.
+	assert.match(ca.serialNumber, /^[0-7][0-9A-Fa-f]+$/);
+	assert.match(leaf.serialNumber, /^[0-7][0-9A-Fa-f]+$/);
 	assert.ok(leaf.checkIssued(ca), "leaf issued by CA");
 	assert.ok(leaf.subjectAltName?.includes(ip), `SAN contains ${ip}`);
 	assert.equal(spkiPin(mat.caCertPem), crypto.createHash("sha256").update(ca.publicKey.export({ type: "spki", format: "der" })).digest("hex"));
