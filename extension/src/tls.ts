@@ -41,7 +41,7 @@ export async function loadOrCreateTls(stateDir: string, sanIps: string[]): Promi
 	if (!caKeyPem || !caCertPem) {
 		const ca = forge.pki.rsa.generateKeyPair({ bits: 2048, e: 0x10001 });
 		const cert = forge.pki.createCertificate();
-		cert.version = 3;
+		cert.version = 2; // v3 = DER INTEGER 2 (forge default); raw "3" breaks strict DER parsers
 		cert.serialNumber = serialHex();
 		cert.validity.notBefore = new Date();
 		cert.validity.notAfter = years(cert.validity.notBefore, 10);
@@ -72,7 +72,7 @@ export async function loadOrCreateTls(stateDir: string, sanIps: string[]): Promi
 		const caCert = forge.pki.certificateFromPem(caCertPem);
 		const leaf = forge.pki.rsa.generateKeyPair({ bits: 2048, e: 0x10001 });
 		const cert = forge.pki.createCertificate();
-		cert.version = 3;
+		cert.version = 2; // v3 = DER INTEGER 2 (forge default); raw "3" breaks strict DER parsers
 		cert.serialNumber = serialHex();
 		cert.validity.notBefore = new Date();
 		cert.validity.notAfter = days(cert.validity.notBefore, 825);

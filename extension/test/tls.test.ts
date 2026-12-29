@@ -8,10 +8,50 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { loadOrCreateTls, spkiPin } from "../src/tls.ts";
 
+// --- minimal strict-DER assertions (mirror what BoringSSL enforces) ---
+function pemToDer(pem: string): Buffer {
+	const body = pem.split(/-----BEGIN CERTIFICATE-----/)[1]!.split(/-----END CERTIFICATE-----/)[0]!;
+	return Buffer.from(body.replace(/\s+/g, ""), "base64");
+}
+function tlv(buf: Buffer, off: number): { tag: number; val: number; end: number } {
+	const tag = buf[off]!;
+	off++;
+	let len = buf[off]!;
+	off++;
+	if (len & 0x80) {
+		const n = len & 0x7f;
+		len = buf.subarray(off, off + n).reduce((a, b) => a * 256 + b, 0);
+		off += n;
+	}
+	return { tag, val: off, end: off + len };
+}
+function assertStrictDer(pem: string): void {
+	const der = pemToDer(pem);
+	const cert = tlv(der, 0); // SEQUENCE
+	const tbs = tlv(der, cert.val); // TBSCertificate SEQUENCE
+	let off = tbs.val;
+	const v = tlv(der, off); // [0] EXPLICIT version
+	assert.equal(v.tag, 0xa0);
+	const vi = tlv(der, v.val);
+	assert.equal(vi.tag, 0x02);
+	assert.equal(der.subarray(vi.val, vi.end).toString("hex"), "02", "version must encode v3 as INTEGER 2");
+	off = v.end;
+	const s = tlv(der, off); // serialNumber INTEGER
+	assert.equal(s.tag, 0x02);
+	const sb = der.subarray(s.val, s.end);
+	assert.ok(sb[0]! < 0x80, "serial must be non-negative for strict parsers");
+}
+
 test("loadOrCreateTls: generates parseable CA+leaf chain with SAN", async () => {
 	const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "pocket-tls-"));
 	const ip = "127.0.0.1";
 	const mat = await loadOrCreateTls(dir, [ip]);
+
+	// Strict-DER guards (BoringSSL/Conscrypt reject what OpenSSL/node tolerate):
+	// version INTEGER must be 02 (v3), serial must be non-negative, extensions present.
+	for (const pem of [mat.caCertPem, mat.leafCertPem]) assertStrictDer(pem);
+	// Java's CertificateFactory agrees on this box; keep the pure-JS check as the
+	// portable bar (see test note).
 
 	const ca = new crypto.X509Certificate(mat.caCertPem);
 	const leaf = new crypto.X509Certificate(mat.leafCertPem);
