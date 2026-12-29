@@ -41,10 +41,10 @@ export async function loadOrCreateTls(stateDir: string, sanIps: string[]): Promi
 		cert.setSubject(subject);
 		cert.setIssuer(subject);
 		cert.publicKey = ca.publicKey;
-		cert.extensions = [
+		cert.setExtensions([
 			{ name: "basicConstraints", cA: true, critical: true },
 			{ name: "keyUsage", critical: true, keyCertSign: true, cRLSign: true },
-		];
+		]);
 		cert.sign(ca.privateKey, forge.md.sha256.create());
 		caKeyPem = forge.pki.privateKeyToPem(ca.privateKey);
 		caCertPem = forge.pki.certificateToPem(cert);
@@ -68,7 +68,7 @@ export async function loadOrCreateTls(stateDir: string, sanIps: string[]): Promi
 		cert.setSubject([{ name: "commonName", value: "pi-pocket" }]);
 		cert.setIssuer(caCert.subject.attributes);
 		cert.publicKey = leaf.publicKey;
-		cert.extensions = [
+		cert.setExtensions([
 			{ name: "basicConstraints", cA: false },
 			{ name: "keyUsage", critical: true, digitalSignature: true, keyEncipherment: true },
 			{ name: "extKeyUsage", serverAuth: true },
@@ -76,7 +76,7 @@ export async function loadOrCreateTls(stateDir: string, sanIps: string[]): Promi
 				name: "subjectAltName",
 				altNames: sanIps.map((ip) => ({ type: 7, ip })),
 			},
-		];
+		]);
 		cert.sign(caKey, forge.md.sha256.create());
 		leafKeyPem = forge.pki.privateKeyToPem(leaf.privateKey);
 		leafCertPem = forge.pki.certificateToPem(cert);
